@@ -1,0 +1,6 @@
+# Hanya bagian server yang diunggah ke Vercel.
+# Kode Android, kunci tanda tangan, dan file lain TIDAK ikut diunggah.
+/*
+!/api
+!/server
+!/vercel.json
