@@ -87,6 +87,57 @@ Uji coba pertama: buat kegiatan 2 menit dari sekarang, tutup aplikasinya, kunci 
 - **Data:** jadwal tersimpan di HP. Kalau aplikasi dihapus, jadwal ikut hilang.
 - Aplikasi ini hanya untuk **Android 8.0 ke atas**, tidak bisa dipasang di iPhone.
 
+---
+
+## Fitur belajar
+
+### Fokus (Pomodoro)
+- Tab **Fokus**: isi materi yang dipelajari, lalu ketuk **Mulai fokus**.
+- Pola bawaan: fokus 25 menit → istirahat 5 menit, diulang 4 kali, lalu istirahat panjang 15 menit. Durasinya bisa diubah di **Catatan & durasi**.
+- Hitung mundur tetap berjalan walaupun aplikasi ditutup, dan sisa waktunya tampil di notifikasi.
+- Saat satu tahap selesai, HP berbunyi singkat (sekitar 6 detik) dan muncul layar **sesi selesai**. Tahap berikutnya baru dimulai setelah Anda menekan tombol.
+- **Catatan belajar**: menit fokus hari ini, 7 hari terakhir (grafik), dan jumlah hari berturut-turut.
+- Saat alarm jadwal berbunyi, tombol **Matikan & mulai fokus** langsung memulai Pomodoro dengan nama kegiatan tersebut.
+
+### Tanya AI (cheatsheet tulisan tangan)
+- Tab **Tanya AI**: ketik pertanyaan, misalnya "Rangkum materi sudut beserta rumusnya", lalu ketuk **Kirim**.
+- Jawaban dibuat oleh **Groq (model openai/gpt-oss-120b, cadangan gpt-oss-20b)** lalu digambar aplikasi menjadi cheatsheet bergaya tulisan tangan.
+- Cheatsheet bisa **disimpan ke galeri** (album *Pictures/Cheatsheet*) atau **dibagikan**, dan tersimpan di riwayat.
+- Jawaban AI bisa saja keliru. Selalu cocokkan dengan buku pelajaran.
+
+## Langkah 6 – Pasang server Tanya AI (sekali saja)
+
+Kunci API Groq **tidak boleh** disimpan di dalam aplikasi, karena orang lain bisa mengambilnya dari file APK. Kunci itu disimpan di **Vercel**, dan aplikasi bertanya lewat Vercel.
+
+**a. Buat kunci API Groq (gratis)**
+1. Buka https://console.groq.com, lalu daftar atau masuk.
+2. Pilih **API Keys → Create API Key**, beri nama (misalnya `pengingat`), lalu salin kuncinya (diawali `gsk_`).
+3. Simpan sementara di tempat aman. **Jangan kirim kunci ini ke siapa pun atau ke chat.**
+
+**b. Buat kode rahasia sendiri**
+Buat satu kata sandi acak, minimal 16 karakter, misalnya gabungan huruf dan angka. Kode ini nanti diisi di Vercel **dan** di aplikasi.
+
+**c. Pasang di Vercel**
+1. Buka https://vercel.com dan masuk dengan **Continue with GitHub**.
+2. Klik **Add New… → Project**, lalu pilih repository **Coco-pengingat-kegiatan** dan klik **Import**.
+3. Di bagian **Root Directory**, klik **Edit** lalu pilih folder **`server`**.
+4. Buka **Environment Variables**, lalu tambahkan:
+   | Name | Value |
+   |---|---|
+   | `GROQ_API_KEY` | kunci Groq dari langkah a |
+   | `APP_SECRET` | kode rahasia dari langkah b |
+5. Klik **Deploy** dan tunggu sampai selesai.
+6. Salin alamat proyeknya, misalnya `https://coco-pengingat-kegiatan.vercel.app`.
+
+Opsional: `GROQ_MODEL` dan `GROQ_FALLBACK_MODEL` untuk mengganti model tanpa membuat APK baru. Setelah mengubah Environment Variables, buka **Deployments → Redeploy** agar perubahan berlaku.
+
+**d. Isi di aplikasi**
+1. Buka aplikasi → ikon **Pengaturan** (di tab Jadwal, kanan atas).
+2. Di bagian **Tanya AI**, isi **Alamat server Vercel** dan **Kode rahasia**.
+3. Ketuk **Simpan & uji koneksi**. Jika muncul *"Terhubung. Server dan kode rahasia sudah benar."*, fitur Tanya AI siap dipakai.
+
+**Kuota gratis Groq** untuk gpt-oss-120b: 100 permintaan per hari dan 200 ribu token per hari (bisa berubah sewaktu-waktu). Satu cheatsheet memakai satu permintaan.
+
 ## Susunan kode
 
 ```
@@ -101,7 +152,19 @@ app/src/main/java/id/pengingat/kegiatan/
 ├── Notifs.kt            Notifikasi alarm
 ├── Perms.kt             Daftar izin dan cara membukanya
 ├── TimeUtil.kt          Format waktu bahasa Indonesia, hitung jadwal berulang
-└── Data.kt              Model data dan penyimpanan di HP
+├── Data.kt              Model data dan penyimpanan di HP
+├── Pomodoro.kt          Logika Pomodoro dan catatan belajar
+├── FokusActivity.kt     Tab Fokus
+├── FokusSelesaiActivity.kt  Layar "sesi selesai"
+├── CatatanActivity.kt   Grafik 7 hari dan pengaturan durasi
+├── TanyaActivity.kt     Tab Tanya AI
+├── CheatsheetActivity.kt    Tampilkan, simpan, bagikan cheatsheet
+├── CheatsheetRenderer.kt    Menggambar cheatsheet tulisan tangan
+├── Ai.kt                Koneksi ke server Vercel, riwayat cheatsheet
+└── Ui.kt                Menu tab, lingkaran hitung mundur, grafik
+
+server/api/cheatsheet.js  Perantara Groq di Vercel
+app/src/main/assets/fonts Huruf tulisan tangan Patrick Hand dan Kalam (lisensi OFL)
 ```
 
 Kalau ingin membuka proyek di Android Studio, pilih **Open** pada folder proyek. Android Studio akan menyiapkan Gradle sendiri.
