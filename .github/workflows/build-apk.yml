@@ -1,0 +1,50 @@
+name: Buat APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Pasang Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Pasang Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Pasang Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Buat APK
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Beri nama file APK
+        run: cp app/build/outputs/apk/release/app-release.apk Pengingat-Kegiatan.apk
+
+      - name: Simpan sebagai artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pengingat-Kegiatan-APK
+          path: Pengingat-Kegiatan.apk
+
+      - name: Terbitkan di halaman Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Pengingat Kegiatan v${{ github.run_number }}
+          body: Unduh file Pengingat-Kegiatan.apk di bawah, lalu pasang di HP Android.
+          files: Pengingat-Kegiatan.apk

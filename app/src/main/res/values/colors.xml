@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#1F4D3A</color>
+    <color name="accent">#E9A23B</color>
+    <color name="bg">#F5F7F6</color>
+    <color name="text">#17201B</color>
+    <color name="text2">#3E4A43</color>
+    <color name="muted">#55625B</color>
+    <color name="faded">#6B766F</color>
+    <color name="border">#D3DAD6</color>
+    <color name="divider">#E6EBE8</color>
+    <color name="ok">#1F6B45</color>
+    <color name="header_sub">#D6E6DD</color>
+    <color name="white">#FFFFFF</color>
+</resources>
