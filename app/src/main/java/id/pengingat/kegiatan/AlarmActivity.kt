@@ -45,6 +45,20 @@ class AlarmActivity : Activity() {
             AlarmService.instance?.stopRinging()
             finish()
         }
+        findViewById<android.widget.Button>(R.id.btnFocus).apply {
+            text = "Matikan & mulai fokus ${Pomodoro.settings(this@AlarmActivity).focus} menit"
+            setOnClickListener {
+                val subject = AlarmService.currentTitle
+                AlarmService.instance?.stopRinging()
+                Pomodoro.startFocus(this@AlarmActivity, subject)
+                startActivity(
+                    Intent(this@AlarmActivity, FokusActivity::class.java)
+                        .putExtra(FokusActivity.EXTRA_SUBJECT, subject)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+                finish()
+            }
+        }
         findViewById<View>(R.id.btnSnooze).setOnClickListener {
             AlarmService.instance?.snooze()
             Toast.makeText(this, "Alarm ditunda ${AlarmService.SNOOZE_MINUTES} menit", Toast.LENGTH_SHORT).show()

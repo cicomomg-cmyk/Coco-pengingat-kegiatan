@@ -26,6 +26,8 @@ class AlarmService : Service() {
         const val ACTION_RING = "id.pengingat.kegiatan.RING"
         const val ACTION_STOPPED = "id.pengingat.kegiatan.STOPPED"
         const val SNOOZE_MINUTES = 5
+        const val EXTRA_POMO = "pomo"
+        private const val POMO_RING_MS = 6000L
         private const val MAX_RING_MS = 10 * 60 * 1000L
 
         @Volatile
@@ -42,6 +44,11 @@ class AlarmService : Service() {
 
         @Volatile
         var currentId: Long = -1L
+            private set
+
+        /** true bila yang berbunyi adalah akhir sesi Pomodoro (bunyi singkat). */
+        @Volatile
+        var pomoMode = false
             private set
     }
 
@@ -68,6 +75,11 @@ class AlarmService : Service() {
     }
 
     private fun handleRing(intent: Intent) {
+        if (intent.getBooleanExtra(EXTRA_POMO, false)) {
+            handlePomo()
+            return
+        }
+        pomoMode = false
         val id = intent.getLongExtra(K.EXTRA_ID, -1L)
         val isSnooze = intent.getBooleanExtra(K.EXTRA_SNOOZE, false)
         val r = ReminderStore.get(this, id)
@@ -97,6 +109,43 @@ class AlarmService : Service() {
         handler.removeCallbacks(timeout)
         handler.postDelayed(timeout, MAX_RING_MS)
         openAlarmScreen()
+    }
+
+    /** Akhir satu tahap Pomodoro: bunyi singkat lalu tampilkan layar "sesi selesai". */
+    private fun handlePomo() {
+        val before = Pomodoro.state(this)
+        val valid = before.running && before.endAt <= System.currentTimeMillis() + 3000L
+        if (valid) Pomodoro.onFinished(this)
+        val st = Pomodoro.state(this)
+        val (title, text) = Pomodoro.doneTexts(this, st)
+
+        pomoMode = true
+        ringing = true
+        currentId = -1L
+        currentTitle = title
+
+        Notifs.ensureChannels(this)
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
+        } else 0
+        ServiceCompat.startForeground(this, Notifs.NOTIF_ID, Notifs.pomoDone(this, title, text), type)
+
+        if (!valid) {
+            stopRinging()
+            return
+        }
+        acquireWakeLock()
+        startSound()
+        startVibration()
+        handler.removeCallbacks(timeout)
+        handler.postDelayed(timeout, POMO_RING_MS)
+        try {
+            startActivity(
+                Intent(this, FokusSelesaiActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+        } catch (_: Exception) {
+        }
     }
 
     /** Jadwal sekali ditandai selesai; jadwal berulang dipindah ke hari/minggu berikutnya. */
@@ -170,7 +219,11 @@ class AlarmService : Service() {
         }
         if (!v.hasVibrator()) return
         vibrator = v
-        val effect = VibrationEffect.createWaveform(longArrayOf(0, 800, 700), 0)
+        val effect = if (pomoMode) {
+            VibrationEffect.createWaveform(longArrayOf(0, 500, 300, 500), -1)
+        } else {
+            VibrationEffect.createWaveform(longArrayOf(0, 800, 700), 0)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             v.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
         } else {
@@ -208,7 +261,13 @@ class AlarmService : Service() {
         wakeLock = null
         ringing = false
         sendBroadcast(Intent(ACTION_STOPPED).setPackage(packageName))
-        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        // Untuk Pomodoro, pemberitahuan "sesi selesai" dibiarkan tampil sampai Anda menanggapinya.
+        val keep = pomoMode && Pomodoro.state(this).awaiting.isNotEmpty()
+        ServiceCompat.stopForeground(
+            this,
+            if (keep) ServiceCompat.STOP_FOREGROUND_DETACH else ServiceCompat.STOP_FOREGROUND_REMOVE
+        )
+        pomoMode = false
         stopSelf()
     }
 
@@ -225,6 +284,7 @@ class AlarmService : Service() {
         vibrator?.cancel()
         wakeLock?.let { if (it.isHeld) it.release() }
         ringing = false
+        pomoMode = false
         instance = null
         super.onDestroy()
     }

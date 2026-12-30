@@ -176,15 +176,16 @@
                     android:textSize="12sp" />
             </LinearLayout>
         </ScrollView>
+
+        <include layout="@layout/bottom_nav" />
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/fab"
         android:layout_width="wrap_content"
         android:layout_height="56dp"
-        android:layout_gravity="bottom|end"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="28dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="88dp"
         android:background="@drawable/bg_fab"
         android:clickable="true"
         android:contentDescription="Tambah kegiatan"

@@ -66,10 +66,12 @@ class MainActivity : Activity() {
 
         Notifs.ensureChannels(this)
         Perms.askNotificationOnce(this)
+        Nav.setup(this, Nav.JADWAL)
     }
 
     override fun onResume() {
         super.onResume()
+        Nav.setup(this, Nav.JADWAL)
         Scheduler.refreshAll(this)
         permBanner.visibility = if (Perms.allOk(this)) View.GONE else View.VISIBLE
         lastMinute = -1L

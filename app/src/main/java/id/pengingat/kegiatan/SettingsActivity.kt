@@ -11,6 +11,7 @@ import android.provider.OpenableColumns
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -49,6 +50,32 @@ class SettingsActivity : Activity() {
             if (preview != null) stopPreview() else startPreview()
         }
         bindSong()
+        setupAi()
+    }
+
+    private fun setupAi() {
+        val inputServer = findViewById<EditText>(R.id.inputServer)
+        val inputSecret = findViewById<EditText>(R.id.inputSecret)
+        val status = findViewById<TextView>(R.id.txtAiStatus)
+        val btn = findViewById<Button>(R.id.btnSaveAi)
+        inputServer.setText(AiPrefs.server(this))
+        inputSecret.setText(AiPrefs.secret(this))
+        btn.setOnClickListener {
+            val server = inputServer.text.toString()
+            val secret = inputSecret.text.toString()
+            AiPrefs.save(this, server, secret)
+            status.visibility = View.VISIBLE
+            status.text = "Menguji koneksi…"
+            btn.isEnabled = false
+            Thread {
+                val msg = AiClient.test(server, secret)
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    btn.isEnabled = true
+                    status.text = msg
+                }
+            }.start()
+        }
     }
 
     override fun onResume() {

@@ -30,7 +30,7 @@ object Scheduler {
     fun canExact(ctx: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am(ctx).canScheduleExactAlarms()
 
-    private fun setAt(ctx: Context, time: Long, pi: PendingIntent) {
+    fun setAt(ctx: Context, time: Long, pi: PendingIntent) {
         val am = am(ctx)
         try {
             if (canExact(ctx)) {

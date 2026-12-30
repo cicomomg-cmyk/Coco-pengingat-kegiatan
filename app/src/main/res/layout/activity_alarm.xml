@@ -30,9 +30,9 @@
         android:textSize="84sp" />
 
     <FrameLayout
-        android:layout_width="160dp"
-        android:layout_height="160dp"
-        android:layout_marginTop="36dp">
+        android:layout_width="140dp"
+        android:layout_height="140dp"
+        android:layout_marginTop="24dp">
 
         <View
             android:id="@+id/pulse"
@@ -60,7 +60,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
+        android:layout_marginTop="24dp"
         android:letterSpacing="0.1"
         android:text="WAKTUNYA"
         android:textColor="@color/header_sub"
@@ -109,6 +109,20 @@
         android:text="Matikan"
         android:textColor="@color/text"
         android:textSize="18sp" />
+
+    <Button
+        android:id="@+id/btnFocus"
+        style="@style/Btn"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_btn_white"
+        android:drawableStart="@drawable/ic_timer"
+        android:drawableTint="@color/primary"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:textColor="@color/primary"
+        android:textSize="16sp" />
 
     <Button
         android:id="@+id/btnSnooze"

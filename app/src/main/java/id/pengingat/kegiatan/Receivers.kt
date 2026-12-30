@@ -16,11 +16,14 @@ class AlarmReceiver : BroadcastReceiver() {
             putExtra(K.EXTRA_ID, id)
             putExtra(K.EXTRA_TITLE, title)
             putExtra(K.EXTRA_SNOOZE, intent.getBooleanExtra(K.EXTRA_SNOOZE, false))
+            putExtra(AlarmService.EXTRA_POMO, intent.getBooleanExtra(AlarmService.EXTRA_POMO, false))
         }
         try {
             ContextCompat.startForegroundService(context, svc)
         } catch (e: Exception) {
-            Notifs.backup(context, title.ifBlank { "Pengingat kegiatan" })
+            val isPomo = intent.getBooleanExtra(AlarmService.EXTRA_POMO, false)
+            if (isPomo) Pomodoro.onFinished(context)
+            Notifs.backup(context, if (isPomo) "Sesi Pomodoro selesai" else title.ifBlank { "Pengingat kegiatan" })
         }
     }
 }
@@ -40,7 +43,7 @@ class ActionReceiver : BroadcastReceiver() {
         }
         when (intent.action) {
             STOP -> svc.stopRinging()
-            SNOOZE -> svc.snooze()
+            SNOOZE -> if (AlarmService.pomoMode) svc.stopRinging() else svc.snooze()
         }
     }
 }
@@ -49,5 +52,6 @@ class ActionReceiver : BroadcastReceiver() {
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         Scheduler.refreshAll(context)
+        Pomodoro.reschedule(context)
     }
 }

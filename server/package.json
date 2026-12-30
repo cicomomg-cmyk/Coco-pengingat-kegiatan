@@ -1,0 +1,7 @@
+{
+  "name": "pengingat-tanya-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Perantara Groq untuk fitur Tanya AI aplikasi Pengingat Kegiatan",
+  "engines": { "node": ">=18" }
+}
